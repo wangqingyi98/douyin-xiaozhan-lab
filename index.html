@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>追日 · 单击挑战</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0e1d;color:#fff6de;font:16px system-ui;text-align:center}
+main{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0;background:radial-gradient(ellipse at center,#293454,transparent 72%)}
+small{color:#ffbc78;letter-spacing:.25em;font:600 12px monospace}
+h1{font-size:clamp(30px,6vh,60px);margin:12px 0 4px}
+p{margin:6px;color:#c0cbe2}
+#sky{position:relative;width:min(100%,58vh,520px);aspect-ratio:1;overflow:hidden}
+#sky:before{content:"";position:absolute;inset:10%;border-radius:50%;border:1px dashed #ffffff30}
+i{position:absolute;width:32%;aspect-ratio:1;left:34%;top:34%;border-radius:50%}
+#sun{background:linear-gradient(#fffac2,#ffa644);box-shadow:0 0 12px #ffda84,0 0 55px #ff953eaa,0 0 115px #ff773577}
+#moon{background:radial-gradient(circle at 32% 25%,#303955,#0b1022 70%);border:1px solid #ffffff29}
+button{background:#ffcf8f;color:#151827;border:0;border-radius:40px;padding:16px 60px;font:bold 18px system-ui;cursor:pointer;margin:16px}
+output{font:600 18px system-ui}
+</style>
+<main>
+<small>E C L I P S E &nbsp; / &nbsp; 01</small>
+<h1>追日</h1><p>暗月与太阳重合时，轻点屏幕</p>
+<div id="sky" aria-hidden="true"><i id="sun"></i><i id="moon"></i></div>
+<output aria-live="polite">瞄准日心</output>
+<button>定格</button>
+<p id="best">越接近中心，分数越高</p>
+</main>
+<script>
+const get = selector => document.querySelector(selector)
+const moon = get('#moon'), action = get('button')
+let pending, start, offset, best = 0, running = false
+function frame(time) {
+  if (!running) return
+  start ??= time
+  offset = -Math.cos((time - start) * Math.PI / 2400)
+  moon.style.transform = 'translateX(' + offset * 100 + '%)'
+  pending = requestAnimationFrame(frame)
+}
+function play() {
+  start = undefined
+  running = true
+  get('output').textContent = '瞄准日心'
+  action.textContent = '定格'
+  frame(performance.now())
+}
+function tap() {
+  if (!running) return play()
+  cancelAnimationFrame(pending)
+  running = false
+  const score = Math.round(100 * (1 - Math.abs(offset)))
+  best = Math.max(best, score)
+  get('output').textContent = score + ' 分 · ' + (score === 100 ? '完美日食' : '偏' + (offset < 0 ? '左' : '右') + (100-score) + '% 月径')
+  get('#best').textContent = '本次最佳  ' + best + ' 分'
+  action.textContent = '再来一次'
+}
+get('main').addEventListener('click', tap)
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') {
+    e.preventDefault()
+    if (!e.repeat) tap()
+  }
+})
+play()
+</script>
+</html>
+
