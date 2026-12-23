@@ -2,6 +2,34 @@
 
 2026-12-23 · 独立观察，非官方项目
 
+## 洗毯日记
+
+<img src="previews/rinse.png" width="30%" alt="水枪冲开虎头毯上的泥渍"> <img src="previews/brush.png" width="30%" alt="电动刷铺满泡沫"> <img src="previews/dry.png" width="30%" alt="刮水吸干后露出虎头花纹">
+
+[下载仓库 ZIP](https://github.com/wangqingyi98/douyin-xiaozhan-lab/archive/refs/heads/main.zip)，解压后双击 [games/carpet-wash/index.html](games/carpet-wash/index.html)。无需安装依赖或连接网络。
+
+- 拖动水枪冲开泥层，转动刷盘铺满泡沫，再用刮板吸干。每一步清理到约 95% 时自动切换工具。
+- 轻点地毯可横扫所在行。点下方亮起的工具或按空格，自动清扫遗漏较多的一行。
+- 右上角可开启合成音效。双箭头会重置当前进度并切换虎头毯和几何花毯。
+
+用 Canvas 2D 叠加程序生成的绒面、污泥与泡沫纹理，按拖动方向改变绒毛明暗，在网格上模拟泥水向下流动。浏览器版尚未接入抖音 SDK 或完成抖音真机验证。
+
+### 开发与测试
+
+以下命令从仓库根目录执行。打包使用 Python 3.10+ 标准库，需选择新的输出路径。浏览器测试需要 Python Playwright 和 Chrome。Windows 可用 py 代替 python。
+
+~~~sh
+python tools/bundle_carpet.py carpet-wash.html
+python skills/douyin-xiaozhan/scripts/preflight.py games/carpet-wash --zip dist/carpet-wash.zip
+python tests/carpet.py
+~~~
+
+纹理已经随游戏提供。如需修改花样，可安装 NumPy、Pillow 和 OpenCV 后运行 [tools/render_rugs.py](tools/render_rugs.py)，该脚本会重绘并覆盖四张 WebP 纹理。
+
+## 选题库
+
+[查看 61 个游戏选题与 15 个 Steam 机制参考](research/game-ideas.md)。按首次操作、反馈和复玩动机整理，含首轮选题顺序及验证方法。
+
 ## 水杯极限挑战
 
 <img src="water-cup.png" width="260" alt="水杯极限挑战竖屏截图，水流正在注入杯子">
