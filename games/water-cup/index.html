@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>水杯极限挑战</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#20343f;background-color:#fff7df;background-image:linear-gradient(#ac883310 1px,transparent 1px),linear-gradient(90deg,#ac883310 1px,transparent 1px);background-size:26px 26px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;user-select:none}
+main{width:min(100vw,54svh,520px);height:100vh;height:100svh;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;container-type:inline-size;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;width:88%;font-size:3.6cqw;font-weight:bold}
+#best{display:flex;align-items:center;gap:1.3cqw}
+button{cursor:pointer;color:inherit;font:inherit;background:none;border:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#sound{display:flex;align-items:center;gap:1cqw;padding:8px}
+header svg{width:5cqw;height:5cqw}
+h1{font-size:9.4cqw;font-weight:1000;letter-spacing:-.5cqw;margin:3cqw 0 1cqw;transform:rotate(-3deg);text-shadow:0 3px white}
+em{font-style:normal;color:#fa572b}
+p{font-size:4cqw;margin:2cqw 0 0;font-weight:600}
+#stage{display:block;width:100%;max-height:53svh;flex-shrink:1;min-height:0;overflow:visible}
+#action{font-size:5.6cqw;font-weight:900;letter-spacing:.3cqw;background:#ff6936;color:#192e38;border:.75cqw solid;border-radius:20cqw;box-shadow:0 1.3cqw #20343f,inset 0 1cqw #ff9b69;width:72%;padding:3.6cqw;margin:2cqw 0 4cqw}
+#action:active{transform:translateY(1cqw);box-shadow:0 .3cqw #20343f}
+footer{font-size:3.5cqw;font-weight:600;color:#58645e;letter-spacing:.15cqw}
+body.close #action{background:#ffb533}
+body.close #mark{stroke-width:4}
+</style>
+<main>
+<header>
+<div id="best"><svg viewBox="0 0 24 24" stroke="#20343f" stroke-width="2" fill="#ffbc32" stroke-linejoin="round"><path d="M6 3H2Q2 12 8 12M18 3H22Q22 12 16 12M6 2H18V8C18 17 6 17 6 8ZM12 15V20M6 21H18"/></svg><span id="record">最佳 —</span></div>
+<button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9H7L13 4V20L7 15H3Z"/><path id="signal" d="M17 10L22 15M22 10L17 15"/></svg><span id="audioLabel">静音</span></button>
+</header>
+<h1 id="title">水杯<em>极限</em>挑战</h1>
+<p id="hint" role="status">越接近杯口越好，别让水溢出！</p>
+<svg id="stage" viewBox="0 0 400 460" aria-label="自动注水的玻璃杯，红色虚线标记杯口">
+<defs>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#63efe3"/><stop offset="1" stop-color="#16b2f1"/></linearGradient>
+<linearGradient id="glass"><stop stop-color="#b9dce5"/><stop offset=".13" stop-color="#fff"/><stop offset=".7" stop-color="#def5fc"/><stop offset="1" stop-color="#a4d3e0"/></linearGradient>
+<path id="cup"/>
+<clipPath id="inside"><use href="#cup"/></clipPath>
+<g id="spark" fill="#ffcb35" stroke="#20343f" stroke-width="2.5"><path d="M0 -17Q3 -3 12 0Q3 3 0 17Q-3 3 -12 0Q-3 -3 0 -17Z"/></g>
+</defs>
+<ellipse cx="200" cy="409" rx="137" ry="15" fill="#d4b768" opacity=".35"/>
+<ellipse id="pool" cx="200" cy="407" rx="0" ry="14" fill="#45d6f4"/>
+<use href="#spark" x="53" y="218"/><use href="#spark" transform="translate(344 308) scale(.72)"/>
+<use href="#cup" fill="url(#glass)" fill-opacity=".72"/>
+<g clip-path="url(#inside)">
+<path id="fill" fill="url(#water)"/>
+<path id="foam" stroke="#f0ffff" stroke-width="4" fill="none"/>
+<g id="bubbles" fill="none" stroke="white" stroke-width="1.6" opacity=".7"/>
+<path id="shine" stroke="white" stroke-width="10" stroke-linecap="round" fill="none" opacity=".8"/>
+<g stroke="#18353f" stroke-width="3" stroke-linecap="round" opacity=".58" id="ticks"/>
+</g>
+<use href="#cup" stroke="#20343f" stroke-width="5" fill="none" stroke-linejoin="round"/>
+<path id="mark" d="M62 135H338" stroke="#ff542e" stroke-width="3" stroke-dasharray="7 6"/>
+<path d="M47 127L60 135L47 143ZM353 127L340 135L353 143Z" fill="#ff542e"/>
+<g id="stream"><path id="jet" stroke="#40d6ed" stroke-width="17" fill="none"/><path id="glint" stroke="white" stroke-width="3" fill="none" opacity=".7"/></g>
+<g id="drops" fill="#42d3ee"/>
+<g stroke="#20343f" stroke-width="4.5" stroke-linejoin="round">
+<path fill="#ffb323" d="M159 19H241V56Q241 68 229 68H171Q159 68 159 56Z"/>
+<rect x="147" y="16" width="106" height="21" rx="9" fill="#ff793c"/>
+<path d="M175 45V56M189 45V56M203 45V56M217 45V56" stroke="#dc781b" stroke-linecap="round"/>
+<path d="M158 24H207" stroke="#ffd398" stroke-linecap="round"/>
+</g>
+<g transform="translate(200 292)" fill="#193444">
+<ellipse cx="-46" cy="10" rx="12" ry="6" fill="#ff9482"/><ellipse cx="46" cy="10" rx="12" ry="6" fill="#ff9482"/>
+<g id="eyes"><ellipse cx="-33" cy="-2" rx="6" ry="9"/><ellipse cx="33" cy="-2" rx="6" ry="9"/></g>
+<path id="mouth" d="M-10 5Q0 17 10 5" fill="none" stroke="#193444" stroke-width="4" stroke-linecap="round"/>
+</g>
+</svg>
+<button id="action">点一下停水</button>
+<footer id="round"></footer>
+</main>
+<script src="game.js"></script>
+</html>
