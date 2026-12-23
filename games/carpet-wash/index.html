@@ -26,16 +26,33 @@ section button:disabled{background:#d9e2de;color:#617977;cursor:default}
 section svg{width:7cqw;height:7cqw;stroke-width:1.8}
 #tip{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);background:#0a2e34df;color:white;padding:1.7cqw 4cqw;border-radius:9cqw;white-space:nowrap;pointer-events:none;font-size:3.5cqw}
 #finish{position:absolute;bottom:3%;left:5%;width:90%;height:11%;background:#ffca54;border-radius:4cqw;font-size:5cqw;box-shadow:0 1cqw #b87124}
+header{top:max(1.4%,env(safe-area-inset-top));height:7%;padding:1cqw 3cqw;border-radius:3.4cqw}
+h1{font-size:4cqw;margin:0 0 .5cqw}
+b{font-size:4cqw}
+header button{width:8.6cqw;height:8.6cqw}
+nav{position:absolute;top:9.5%;left:3%;width:94%;height:5.1%;display:flex;gap:1cqw}
+nav button{border-radius:2cqw;padding:0;flex:1;background:#fffdf3;color:#184044;box-shadow:0 .65cqw #64848a;font-size:3.1cqw;white-space:nowrap}
+nav button:last-child{flex:1.26}
+nav button[aria-pressed=true]{background:#ffcc56;box-shadow:0 .65cqw #9f722b}
+nav button:before{content:'';display:inline-block;width:1.6cqw;height:1.6cqw;border-radius:50%;background:var(--dot);margin-right:.7cqw;vertical-align:middle}
+@supports (top:env(safe-area-inset-top)){header{top:1.4%}}
 [hidden]{display:none}
 </style>
 <main>
 <canvas id="scene" aria-label="拖动工具清理地毯，轻点或按空格可自动扫过一行" tabindex="0"></canvas>
 <header>
-<div id="meter"><h1>洗毯日记 <b id="percent">0%</b></h1><div class="track"><div id="bar"></div></div></div>
+<div id="meter"><h1>洗毯日记 <small style="font-size:2.7cqw;color:#527074">虚构配方 · 仅供游戏</small><b id="percent">0%</b></h1><div class="track"><div id="bar"></div></div></div>
 <button id="sound" aria-label="开关音效" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9H7L13 4V20L7 15H3Z"/><path id="mute" d="M17 10L22 15M22 10L17 15"/><path id="unmute" d="M17 9Q20 12 17 15M20 5Q26 12 20 19"/></svg></button>
 <button id="change" aria-label="换一张地毯" title="换一张地毯"><svg viewBox="0 0 24 24"><path d="M3 7H20L16 3M21 17H4L8 21"/></svg></button>
 </header>
-<div id="tip" role="status">拖动水枪冲掉泥沙 · 轻点扫过一行</div>
+<nav aria-label="选一种游戏道具，点地毯添加">
+<button style="--dot:#95a9ae">小苏打</button>
+<button style="--dot:#18bbac">牙膏</button>
+<button style="--dot:#e6ad1f">洗洁精</button>
+<button style="--dot:#fd657e">跳跳糖</button>
+<button style="--dot:#875444">珍珠奶茶</button>
+</nav>
+<div id="tip"  role="status">拖动水枪冲掉泥沙 · 轻点扫过一行</div>
 <section>
 <button aria-current="true"><svg viewBox="0 0 28 28"><path d="M4 3L14 13M8 2L16 10L10 16L2 8ZM13 17L17 13M16 20L18 26M20 16L26 18M19 19L24 24"/></svg>高压冲洗</button>
 <button disabled><svg viewBox="0 0 28 28"><ellipse cx="14" cy="17" rx="11" ry="5"/><path d="M3 17V21A11 5 0 0 0 25 21V17M9 17V10Q14 4 19 10V17"/><circle cx="22" cy="5" r="3"/><circle cx="5" cy="8" r="2"/></svg>泡沫刷洗</button>

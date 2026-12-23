@@ -2,9 +2,39 @@
 
 2026-12-23 · 独立观察，非官方项目
 
-## 洗毯日记
+## 给阿姨一杯卡布奇诺
 
-<img src="previews/rinse.png" width="30%" alt="水枪冲开虎头毯上的泥渍"> <img src="previews/brush.png" width="30%" alt="电动刷铺满泡沫"> <img src="previews/dry.png" width="30%" alt="刮水吸干后露出虎头花纹">
+<img src="previews/pour.png" width="31%" alt="高位注奶时杯内出现回流"> <img src="previews/bloom.png" width="31%" alt="低位推开奶泡"> <img src="previews/heart.png" width="31%" alt="提壶收线后的爱心">
+
+下载并解压[仓库 ZIP](https://github.com/wangqingyi98/douyin-xiaozhan-lab/archive/refs/heads/main.zip)，打开 [games/cappuccino/index.html](games/cappuccino/index.html)。资源全部在本地。
+
+- 选择爱心、郁金香或麦穗，点杯面开始自动演示。再点暂停或继续。切换花型会重新开始。
+- 想自己画，先选「自由画花」并开始注奶。混合后按住杯面堆出奶泡，缓慢拖动推开纹路。用「切换细线」穿过图案收尾，点「出杯」完成。
+- 左上方出现奶缸时可观察奶流高度变化。高位注奶产生回流，低位停留会堆起白色泡沫。右上角可开启合成音效。
+
+杯碟、木桌和奶缸为 AI 生成的写实素材。杯面使用 Canvas 2D 和 300 × 300 网格，按奶流落点、径向扩散和局部旋涡更新油脂与奶泡。预设花型由注奶路径控制。此模型近似表现表面流动，未模拟真实三维流体或温度变化。
+
+~~~sh
+python tools/bundle_coffee.py cappuccino.html
+python skills/douyin-xiaozhan/scripts/preflight.py games/cappuccino --zip dist/cappuccino.zip
+python tests/coffee.py
+~~~
+
+## 洗毯日记 · 加料版
+
+<img src="previews/recipe.png" width="31%" alt="五种加料在虎头毯上的纹理"> <img src="previews/rinse.png" width="31%" alt="冲泥玩法初版画面"> <img src="previews/dry.png" width="31%" alt="吸干玩法初版画面">
+
+点上方道具，再点或拖过地毯来加料。松手后自动切回清洁工具。扫过配料会触发不同的粒子和清洁范围，试试在同一张毯子上用四种以上的材料。
+
+| 虚构道具 | 游戏反馈 |
+|---|---|
+| 小苏打 | 撒一层细颗粒，冲洗时扬起白色碎屑 |
+| 牙膏 | 挤出双色膏体，刷开薄荷色泡沫 |
+| 洗洁精 | 铺出琥珀色液滴，激起大泡泡 |
+| 跳跳糖 | 彩色颗粒弹跳，扫过时扩大清洁范围 |
+| 珍珠奶茶 | 倒下奶茶和珍珠，扫出滚动的深色小球 |
+
+这些互动是游戏特效，不能作为实际清洁或混用材料的依据。
 
 [下载仓库 ZIP](https://github.com/wangqingyi98/douyin-xiaozhan-lab/archive/refs/heads/main.zip)，解压后双击 [games/carpet-wash/index.html](games/carpet-wash/index.html)。无需安装依赖或连接网络。
 
@@ -12,7 +42,7 @@
 - 轻点地毯可横扫所在行。点下方亮起的工具或按空格，自动清扫遗漏较多的一行。
 - 右上角可开启合成音效。双箭头会重置当前进度并切换虎头毯和几何花毯。
 
-用 Canvas 2D 叠加程序生成的绒面、污泥与泡沫纹理，按拖动方向改变绒毛明暗，在网格上模拟泥水向下流动。浏览器版尚未接入抖音 SDK 或完成抖音真机验证。
+用 Canvas 2D 叠加程序生成的绒面、污泥与泡沫纹理，按拖动方向改变绒毛明暗，在网格上模拟泥水向下流动。洗毯与咖啡均为浏览器版本，尚未接入抖音 SDK 或完成抖音真机验证。
 
 ### 开发与测试
 

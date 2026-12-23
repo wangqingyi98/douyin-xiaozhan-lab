@@ -26,6 +26,17 @@ def test_rug(browser, size, path):
     page.locator('#sound').tap()
     page.locator('#change').tap()
     assert page.evaluate('rug===1 && cleaned===0 && !enabled')
+    if width==390:
+        for i in range(5):
+            page.locator('nav button').nth(i).tap()
+            page.touchscreen.tap(*pos(85+i*75,265))
+            assert page.evaluate('selection===-1 && recipe.size')==i+1
+        assert page.evaluate('dose.some(v=>v!==0) && cleaned===0')
+        page.mouse.move(*pos(45,265))
+        page.mouse.down()
+        page.mouse.move(*pos(433,265),steps=12)
+        page.mouse.up()
+        assert page.evaluate("dose.filter(v=>v!==0).length<85")
     for n in range(3):
         assert page.evaluate('phase') == n
         page.mouse.move(*pos(40,155))

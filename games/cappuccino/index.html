@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>给阿姨一杯卡布奇诺</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#1c100c;color:#fff1d8;font:500 16px system-ui,"Microsoft Yahei",sans-serif;display:grid;place-items:center;min-height:100svh;overscroll-behavior:none}
+main{container-type:inline-size;width:min(100vw,61svh,600px);background:#29170f;position:relative;overflow:hidden;user-select:none;box-shadow:0 0 100px #09030199}
+article{isolation:isolate;display:flex;align-items:center;flex-direction:column;justify-content:center;height:min(100svh,208cqw);min-height:161cqw;gap:2cqw}
+header{display:flex;align-items:center;justify-content:space-between;width:88%;margin-bottom:1cqw}
+small{letter-spacing:.24em;font:700 3cqw Georgia;letter-spacing:.22em;color:#efc189}
+button{color:inherit;font:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+header button{width:9cqw;height:9cqw;border:1px solid #fae8c354;border-radius:50%;display:grid;place-items:center}
+svg{width:5cqw;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h1{font:900 7.2cqw 'STSong','SimSun',serif;letter-spacing:-.04em;text-shadow:0 .5cqw 2cqw #160602;margin:0}
+#hint{font-size:3.6cqw;color:#f8dfbd;margin:0;text-shadow:0 1px 4px #180901;height:5.6cqw}
+canvas{width:100%;aspect-ratio:1;display:block;touch-action:none;cursor:crosshair}
+#board{width:100%;position:relative;aspect-ratio:1}
+#board:before{content:'';position:absolute;left:0;top:-21.6%;width:100%;height:150%;z-index:-1;background:linear-gradient(#281409,#24110655 10%,transparent 20%,transparent 79%,#26120988 92%,#1e0e07),url(bar.png) center/100% 100%}
+article{background:linear-gradient(#241107,#281409 28%,#1e0e07 75%)}
+#hint{text-shadow:0 0 6px #150600,0 1px 3px #190900}
+#cup{position:absolute;top:-24%;aspect-ratio:500/620;mask-image:linear-gradient(transparent,#000 23%);z-index:1}
+header,h1,#hint{z-index:2;pointer-events:none}header button{pointer-events:auto}
+#steam{position:absolute;inset:0;pointer-events:none}
+nav,footer{display:flex;justify-content:space-between;width:88%;gap:2cqw}
+nav{margin:1cqw 0 2cqw}
+nav button{border-radius:9cqw;background:#27140ccc;border:1px solid #f8d8b657;flex:1;font-size:3.5cqw;height:9cqw;padding:0}
+nav button[aria-pressed=true]{background:#ffebc9;color:#492315;font-weight:bold}
+#pour,#thin{background:#eab275;color:#2b120b;border-radius:3cqw;height:13cqw;font-size:4.7cqw;font-weight:800;flex:1;box-shadow:0 1cqw 0 #965027}
+#thin{font-size:3.8cqw;flex:.6;background:#fff2d9}
+#reset{border:1px solid #f0c3906b;border-radius:3cqw;width:14cqw}
+#reset svg{width:6cqw;vertical-align:middle}
+#level{width:87%;height:.85cqw;background:#fff3;border-radius:5cqw;overflow:hidden;margin-bottom:1.6cqw}
+#level div{height:100%;width:0;background:#ffdea7}
+[hidden]{display:none}
+</style>
+<main><article>
+<header><small>CAFFÈ &nbsp; · &nbsp; 01 &nbsp; / &nbsp; CAPPUCCINO</small><button id="audio" aria-label="开关声音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9H7L13 4V20L7 15H3Z"/><path id="wave" d="M17 10L22 15M22 10L17 15"/></svg></button></header>
+<h1>给阿姨一杯卡布奇诺</h1>
+<p id="hint" role="status">挑个花样，轻点杯面开始注奶</p>
+<div id="board"><canvas id="cup" width="1000" height="1240" aria-label="咖啡杯，点击注奶，选择自由画花后可以拖动奶流"></canvas></div>
+<div id="level"><div></div></div>
+<nav aria-label="选择拉花"><button>爱心</button><button>郁金香</button><button>麦穗</button><button>自由画花</button></nav>
+<footer>
+<button id="thin" hidden>切换细线</button>
+<button id="pour">开始注奶</button>
+<button id="reset" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M3 11A9 9 0 1 1 5 18M3 4V11H10"/></svg></button>
+</footer>
+</article></main>
+<script src="coffee.js"></script>
+</html>
