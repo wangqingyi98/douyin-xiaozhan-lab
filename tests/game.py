@@ -21,7 +21,7 @@ def exercise(browser, width, height):
     page.clock.fast_forward(400)
     page.keyboard.press("Space")
     assert page.evaluate("turn===2 && playing")
-    for i in range(3):
+    for i in range(8):
         assert page.evaluate("""() => {
           const levels=Array.from({length:101},(_,i)=>height(i/100));
           return levels[0]===0 && levels[100]===1 &&
@@ -29,7 +29,7 @@ def exercise(browser, width, height):
         }""")
         page.evaluate("elapsed=duration-10;last=performance.now()")
         page.locator("#action").click(force=True)
-        assert page.evaluate("!playing && gap<=0.6 && elapsed<duration")
+        assert page.evaluate("!playing && gap<=1.6 && elapsed<duration")
         page.clock.fast_forward(500)
         page.keyboard.press("Space")
     page.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true})")
@@ -39,6 +39,8 @@ def exercise(browser, width, height):
     assert page.evaluate("playing && elapsed<500")
     page.clock.fast_forward(6000)
     assert "溢出" in page.locator("h1").inner_text()
+    page.select_option("#chooser",label="魔法药瓶")
+    assert page.evaluate("playing && shape===4 && height(0.9)<0.85")
     score = page.evaluate("best")
     page.reload()
     assert page.evaluate("best") == score

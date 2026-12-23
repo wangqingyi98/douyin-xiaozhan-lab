@@ -1,8 +1,44 @@
 'use strict';
 const el = id => document.getElementById(id);
 const svg = (id, d) => el(id).setAttribute('d', d);
-const types = [['直筒杯',110,110], ['锥形杯',125,76], ['宽底杯',86,123]];
-let turn=0, topR, baseR, duration, elapsed, last, playing, endTime, gap, best;
+// Each profile gives the inner radius from rim to base at equal vertical intervals.
+const types = [
+  ['直筒杯',[110,110]],
+  ['蜂蜜葫芦',[70,68,106,110,78,65,98,125,122,88]],
+  ['沙漏杯',[124,117,93,66,55,66,93,117,124]],
+  ['泡泡塔',[85,117,77,122,80,126,88]],
+  ['魔法药瓶',[59,59,61,97,123,130,126,110,83]],
+  ['飞碟杯',[101,93,76,83,131,116,82,92]],
+  ['锥形杯',[125,76]],
+  ['宽底杯',[86,123]]
+];
+const chooser=el('chooser');
+for(const [name] of types) chooser.add(new Option(name));
+let turn=0, shape=0, topR, duration, elapsed, last, playing, endTime, gap, best;
+let radii, volume;
+function buildProfile(points) {
+  radii=Array.from({length:271},(_,i)=>{
+    const x=i*(points.length-1)/270;
+    const j=Math.min(Math.floor(x),points.length-2);
+    const f=points.length===2?x:(1-Math.cos((x-j)*Math.PI))/2;
+    const r=points[j]+(points[j+1]-points[j])*f;
+    return r-(i>253 ? 17-Math.sqrt(289-(i-253)**2) : 0);
+  });
+  topR=radii[0];
+  // Integrate slices upwards. Pi cancels when converting to volume fraction.
+  volume=[0];
+  for(let i=270;i>0;i--) {
+    const a=radii[i], b=radii[i-1];
+    volume.push(volume.at(-1)+(a*a+a*b+b*b)/3);
+  }
+  const edge=(side,idx,inset=0)=>[200+side*(radii[idx]-inset),135+idx].join(' ');
+  const ids=Array.from({length:271},(_,i)=>i);
+  svg('cup','M'+ids.map(i=>edge(1,i)).join('L')+'L'+ids.reverse().map(i=>edge(-1,i)).join('L')+'Z');
+  const stroke=(from,to)=>'M'+ids.filter(i=>i>=from&&i<=to).map(i=>edge(-1,i,16)).join('L');
+  svg('shine',stroke(21,137)+stroke(164,189));
+  el('mark').setAttribute('d','M'+(200-topR-10)+' 135h'+(2*topR+20));
+  el('arrows').setAttribute('d','M'+(175-topR)+' 127l13 8 -13 8Z M'+(225+topR)+' 127l-13 8 13 8Z');
+}
 let audio, enabled=false;
 try {
   const value=localStorage.getItem('cup-best-v1');
@@ -45,19 +81,19 @@ const bubbles=circles('bubbles',13), drops=circles('drops',20);
 function place(c,x,y) {
   c.setAttribute('cx',x); c.setAttribute('cy',y);
 }
-function start() {
-  const [name,t,b]=types[turn%types.length];
-  topR=t; baseR=b;
+function start(index=turn===0?0:(shape+1)%types.length) {
+  shape=index;
+  chooser.selectedIndex=index;
+  const [,points]=types[index];
+  buildProfile(points);
   duration=turn===0?5900:3300+Math.random()*2400;
   turn++;
   elapsed=0; playing=true; last=performance.now();
-  el('round').textContent='第 '+turn+' 杯  ·  '+name+'  /  '+(duration>5000?'慢速':duration>4000?'中速':'快速');
-  svg('cup','M'+(200-t)+' 135H'+(200+t)+' L'+(200+b)+' 381 q0 24 -24 24 H'+(224-b)+' q-24 0 -24 -24Z');
-  svg('shine','M'+(218-t)+' 157 l'+(t-b)*.62+' 152 m'+(t-b)*.08+' 20 l'+(t-b)*.08+' 20');
+  el('round').textContent='第 '+turn+' 杯  ·  '+(duration>5000?'慢速':duration>4000?'中速':'快速');
   el('ticks').replaceChildren();
   for(let i=1;i<10;i++) {
     const tick=document.createElementNS('http://www.w3.org/2000/svg','path');
-    tick.setAttribute('d','M'+(290-(110-t)+(b-t)*i/10)+' '+(135+25*i)+'h-'+(i%2?9:19));
+    tick.setAttribute('d','M'+(190+radii[25*i])+' '+(135+25*i)+'h-'+(i%2?9:19));
     el('ticks').append(tick);
   }
   el('title').innerHTML='水杯<em>极限</em>挑战';
@@ -68,9 +104,17 @@ function start() {
   svg('mouth','M-10 5Q0 17 10 5');
   render(last);
 }
-// Constant inflow into a frustum. Radius cubed varies linearly with volume.
+// Invert cumulative volume to get height under constant inflow.
 function height(f) {
-  return topR===baseR?f:(Math.cbrt(baseR**3+(topR**3-baseR**3)*f)-baseR)/(topR-baseR);
+  if(f<=0 || f>=1) return f<=0?0:1;
+  const target=f*volume[270];
+  let lo=0, hi=270;
+  while(hi-lo>1) {
+    const mid=(lo+hi)>>1;
+    if(volume[mid]<target) lo=mid;
+    else hi=mid;
+  }
+  return (lo+(target-volume[lo])/(volume[hi]-volume[lo]))/270;
 }
 function finish(now,over) {
   playing=false; endTime=now;
@@ -111,8 +155,8 @@ function render(now) {
   });
   drops.forEach((c,i)=>{
     const p=over?age/710:(t/440+i*.237)%1, sign=i%2?1:-1;
-    const x=200+sign*(over?topR+p*(16+i*3):p*(20+i*2));
     const dy=over?390*p*p-(120+i*10)*p:(p*p-p)*(30+i*5);
+    const x=200+sign*(over?Math.max(topR+p*(16+i*3),radii[Math.min(270,Math.max(0,Math.round(dy)))]+5):p*(20+i*2));
     place(c,x,y+dy);
     c.style.opacity=over?(p<1 && dy<270?1-p:0):playing && h>.04?1-p:0;
   });
@@ -133,7 +177,7 @@ function frame(now) {
 }
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
 document.addEventListener('click',e=>{
-  if(el('sound').contains(e.target)) return;
+  if(chooser.contains(e.target)||el('sound').contains(e.target)) return;
   const now=performance.now();
   if(playing) {
     advance(now);
@@ -142,9 +186,10 @@ document.addEventListener('click',e=>{
   } else if(now-endTime>330) start();
 });
 document.addEventListener('keydown',e=>{
-  if(e.code==='Space' && e.target!==el('sound')) {
+  if(e.code==='Space' && e.target!==el('sound') && e.target!==chooser) {
     e.preventDefault();
     if(!e.repeat) el('action').click();
   }
 });
+chooser.onchange=()=>{start(chooser.selectedIndex);chooser.blur()};
 start();requestAnimationFrame(frame);

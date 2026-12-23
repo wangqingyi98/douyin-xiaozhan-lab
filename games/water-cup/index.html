@@ -21,6 +21,7 @@ p{font-size:4cqw;margin:2cqw 0 0;font-weight:600}
 footer{font-size:3.5cqw;font-weight:600;color:#58645e;letter-spacing:.15cqw}
 body.close #action{background:#ffb533}
 body.close #mark{stroke-width:4}
+select{color:inherit;font:inherit;background:#fffdf3;border:1px solid #baac88;padding:.45em .6em;border-radius:2em;cursor:pointer}
 </style>
 <main>
 <header>
@@ -50,7 +51,7 @@ body.close #mark{stroke-width:4}
 </g>
 <use href="#cup" stroke="#20343f" stroke-width="5" fill="none" stroke-linejoin="round"/>
 <path id="mark" d="M62 135H338" stroke="#ff542e" stroke-width="3" stroke-dasharray="7 6"/>
-<path d="M47 127L60 135L47 143ZM353 127L340 135L353 143Z" fill="#ff542e"/>
+<path id="arrows" d="M47 127L60 135L47 143ZM353 127L340 135L353 143Z" fill="#ff542e"/>
 <g id="stream"><path id="jet" stroke="#40d6ed" stroke-width="17" fill="none"/><path id="glint" stroke="white" stroke-width="3" fill="none" opacity=".7"/></g>
 <g id="drops" fill="#42d3ee"/>
 <g stroke="#20343f" stroke-width="4.5" stroke-linejoin="round">
@@ -66,7 +67,7 @@ body.close #mark{stroke-width:4}
 </g>
 </svg>
 <button id="action">点一下停水</button>
-<footer id="round"></footer>
+<footer><span id="round"></span>　<select id="chooser" aria-label="选择杯型并重新注水"></select></footer>
 </main>
 <script src="game.js"></script>
 </html>

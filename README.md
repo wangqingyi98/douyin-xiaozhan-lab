@@ -8,7 +8,9 @@
 
 [下载仓库 ZIP](https://github.com/wangqingyi98/douyin-xiaozhan-lab/archive/refs/heads/main.zip)，解压后用浏览器打开 [games/water-cup/index.html](games/water-cup/index.html)。无需联网或编译。点击画面或按空格停水，越接近红线越好。溢出不计分，再点一次换杯。右上角可开关提示音。
 
-直筒杯、锥形杯和宽底杯轮换，首局慢速，后续随机流速。用圆台体积估算水位，成绩以虚拟杯高 120 mm 计算，取一位小数。波纹只用于显示。浏览器允许本地存储时会记住最佳成绩。
+八种杯型轮换，也可从底部菜单选杯并重新注水。首局慢速，后续随机流速。沿杯身逐层累加截面积来估算水位，杯身越窄水位升得越快。成绩以虚拟杯高 120 mm 计算，取一位小数。波纹只用于显示。浏览器允许本地存储时会记住最佳成绩。
+
+![五种异形杯与直筒杯在相同容量比例下的水位](cups.png)
 
 当前是独立 H5 试玩版。抖音 SDK、推荐流与详情切换、官方校验和真机预览仍待授权后验证。
 
@@ -25,7 +27,7 @@ python skills/douyin-xiaozhan/scripts/preflight.py games/water-cup --zip dist/wa
 python tests/preflight.py
 ~~~
 
-浏览器回归测试需要 Python Playwright 和 Chrome，运行 python tests/game.py。覆盖四种视口、静音切换、触屏停水、防误触、空格重玩、三种杯型的水位、接近满杯、模拟后台恢复、溢出和纪录持久化。
+浏览器回归测试需要 Python Playwright 和 Chrome，运行 python tests/game.py。覆盖四种视口、静音切换、触屏停水、防误触、空格重玩、八种杯型的水位与选杯操作、接近满杯、模拟后台恢复、溢出和纪录持久化。
 
 本技能提供开发与自测流程。平台操作依赖[抖音官方工具](https://creator.douyin.com/doubridge/interact_bridge_cli/install.md)，本地预检不代表官方通过。
 
