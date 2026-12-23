@@ -6,8 +6,8 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1c100c;color:#fff1d8;font:500 16px system-ui,"Microsoft Yahei",sans-serif;display:grid;place-items:center;min-height:100svh;overscroll-behavior:none}
-main{container-type:inline-size;width:min(100vw,61svh,600px);background:#29170f;position:relative;overflow:hidden;user-select:none;box-shadow:0 0 100px #09030199}
-article{isolation:isolate;display:flex;align-items:center;flex-direction:column;justify-content:center;height:min(100svh,208cqw);min-height:161cqw;gap:2cqw}
+main{container-type:inline-size;width:min(100vw,57svh,600px);background:#29170f;position:relative;overflow:hidden;user-select:none;box-shadow:0 0 100px #09030199}
+article{isolation:isolate;display:flex;align-items:center;flex-direction:column;justify-content:center;height:min(100svh,210cqw);min-height:160cqw;gap:1.5cqw}
 header{display:flex;align-items:center;justify-content:space-between;width:88%;margin-bottom:1cqw}
 small{letter-spacing:.24em;font:700 3cqw Georgia;letter-spacing:.22em;color:#efc189}
 button{color:inherit;font:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
@@ -27,26 +27,84 @@ nav,footer{display:flex;justify-content:space-between;width:88%;gap:2cqw}
 nav{margin:1cqw 0 2cqw}
 nav button{border-radius:9cqw;background:#27140ccc;border:1px solid #f8d8b657;flex:1;font-size:3.5cqw;height:9cqw;padding:0}
 nav button[aria-pressed=true]{background:#ffebc9;color:#492315;font-weight:bold}
-#pour,#thin{background:#eab275;color:#2b120b;border-radius:3cqw;height:13cqw;font-size:4.7cqw;font-weight:800;flex:1;box-shadow:0 1cqw 0 #965027}
-#thin{font-size:3.8cqw;flex:.6;background:#fff2d9}
+#pour,#patterns{background:#eab275;color:#2b120b;border-radius:3cqw;height:13cqw;font-size:4.7cqw;font-weight:800;flex:1;box-shadow:0 1cqw 0 #965027}
+#patterns{font-size:3.8cqw;flex:.6;background:#fff2d9}
 #reset{border:1px solid #f0c3906b;border-radius:3cqw;width:14cqw}
 #reset svg{width:6cqw;vertical-align:middle}
 #level{width:87%;height:.85cqw;background:#fff3;border-radius:5cqw;overflow:hidden;margin-bottom:1.6cqw}
 #level div{height:100%;width:0;background:#ffdea7}
-[hidden]{display:none}
+[hidden]{display:none!important}
+#level div{width:100%;transform:scaleX(0);transform-origin:left}
+#hint{font-size:3.65cqw;text-align:center;height:auto;max-width:96%;min-height:5.5cqw}
+#steps{position:relative;z-index:3;display:flex;width:88%;justify-content:space-between;gap:1cqw;margin-bottom:1cqw}
+#steps button{font-size:3.25cqw;color:#e0b98e;padding:1.3cqw .8cqw;flex:1;border-bottom:2px solid #ffffff23}
+#steps button[aria-current=true]{border-color:#ffcf87;color:#fff7da;font-weight:bold}
+#steps button:disabled{color:#ba9e8d}
+#prep{width:94%;border-radius:5cqw;touch-action:none;overflow:hidden;box-shadow:0 2px 4px #100803}
+#readout,#artControls{width:88%;height:11cqw;display:flex;align-items:center;justify-content:space-between}
+#readout{color:#fcdaaa;font-size:4cqw;font-variant-numeric:tabular-nums}
+#reading{font:bold 5.6cqw Georgia;color:#fff8ed}
+#artControls{font-size:3.45cqw;gap:2cqw}
+#artControls input{min-width:0;flex:1;margin:0;height:10cqw;touch-action:none}
+input{accent-color:#f9b769}
+#status{min-width:20cqw;font-variant-numeric:tabular-nums}
+#pour{touch-action:none}
+#patterns{white-space:nowrap;font-size:3.45cqw}
+#message{font-size:3.3cqw;color:#f0b77b}
+#stationMenu{display:flex;align-items:center;justify-content:space-between;gap:2cqw}
+dialog{padding:18px;width:min(94vw,490px);max-height:94svh;background:#291910;border:1px solid #aa8150;border-radius:20px;color:#fff6dd;overscroll-behavior:contain}
+dialog::backdrop{background:#110a06b8}
+dialog h2{margin:0;font-size:21px}
+#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+#gallery button,dialog button,#upload, #save{background:#54321f;border:1px solid #936338;padding:10px 5px;border-radius:12px;font-size:14px;text-align:center}
+#gallery canvas{width:100%;max-width:86px;margin:0 auto 5px}
+#upload,#apply{display:block;background:#f4c78c;color:#341b0f;font-weight:bold;cursor:pointer;width:100%}
+#crop{width:min(100%,34svh);margin:auto;border-radius:50%;cursor:move}
+dialog p{font-size:13px;color:#ecd4b9}
+#edit label{display:flex;align-items:center;margin:10px 0;font-size:14px;gap:10px}
+#edit input[type=range]{flex:1;min-width:0}
+#edit button{margin:5px 0}
+#save{font-size:3.4cqw;text-decoration:none;color:inherit;padding:1.2cqw 4cqw}
+#results{display:flex;align-items:center;width:88%;justify-content:space-between;font-size:3.45cqw;color:#ffe0b3;min-height:10cqw}
+#board{isolation:isolate;z-index:0}
+#board:before{pointer-events:none}
+#level,#artControls,footer,#results,#message{z-index:2}
+#cup{touch-action:none}
+article{gap:1.35cqw}
+h1{font-size:6.4cqw}
+#message:empty{display:none}
+@media(max-aspect-ratio:1/2){article{gap:2cqw}}
+
 </style>
 <main><article>
-<header><small>CAFFÈ &nbsp; · &nbsp; 01 &nbsp; / &nbsp; CAPPUCCINO</small><button id="audio" aria-label="开关声音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9H7L13 4V20L7 15H3Z"/><path id="wave" d="M17 10L22 15M22 10L17 15"/></svg></button></header>
+<header><small>CAFFÈ &nbsp; / &nbsp; CAPPUCCINO</small><button id="audio" aria-label="开关声音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9H7L13 4V20L7 15H3Z"/><path id="wave" d="M17 10L22 15M22 10L17 15"/></svg></button></header>
 <h1>给阿姨一杯卡布奇诺</h1>
-<p id="hint" role="status">挑个花样，轻点杯面开始注奶</p>
-<div id="board"><canvas id="cup" width="1000" height="1240" aria-label="咖啡杯，点击注奶，选择自由画花后可以拖动奶流"></canvas></div>
+<div id="steps"><button>磨豆</button><button disabled>压粉</button><button disabled>萃取</button><button disabled>打奶泡</button><button>拉花</button></div>
+<p id="hint" role="status">正在准备咖啡吧…</p>
+<canvas id="prep" width="720" height="720" aria-label="咖啡制作操作区"></canvas>
+<div id="board" hidden><canvas id="cup" width="1000" height="1240" aria-label="按住杯内注奶，移动手指控制轨迹和速度"></canvas></div>
 <div id="level"><div></div></div>
-<nav aria-label="选择拉花"><button>爱心</button><button>郁金香</button><button>麦穗</button><button>自由画花</button></nav>
-<footer>
-<button id="thin" hidden>切换细线</button>
-<button id="pour">开始注奶</button>
+<div id="readout"><span id="metric"></span><span id="reading"></span></div>
+<div id="artControls" hidden><label for="height">奶缸高度</label><input id="height" type="range" min="0.5" max="10" value="7" step="0.1"><span id="status"></span></div>
+<div id="results" hidden><span id="review"></span><a id="save" aria-live="polite" download="我的卡布奇诺.png">保存杯面</a></div>
+<footer><button id="patterns" hidden>图案 / 上传</button>
+<button id="pour" disabled>准备中</button>
 <button id="reset" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M3 11A9 9 0 1 1 5 18M3 4V11H10"/></svg></button>
-</footer>
+</footer><div id="message"></div>
 </article></main>
-<script src="coffee.js"></script>
+<dialog id="menu">
+<div id="stationMenu"><h2>杯面图案</h2><button id="close">关闭</button></div>
+<div id="choices"><p>手动注奶，或选一款经典拉花演示</p>
+<nav aria-label="选择拉花"><button>爱心</button><button>郁金香</button><button>麦穗</button><button>手动</button></nav>
+<p>可可粉模版 · 在奶泡上轻扫撒粉</p><div id="gallery"></div></div>
+<label id="upload" for="file">＋ 从本机选图</label>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+<p id="privacy">图片只在本机处理，支持 PNG、JPG 和 WebP。</p>
+<div id="edit" hidden><canvas id="crop" width="400" height="400" aria-label="拖动图片调整取景"></canvas>
+<label>缩放 <input type="range" id="zoom" min=".35" max="6" value="1" step=".01"></label>
+<label>深浅 <input type="range" id="contrast" min="15" max="240" value="136"></label>
+<label><input id="edge" type="checkbox">只提取轮廓 <input id="negative" type="checkbox">反色</label>
+<button id="apply">用这张图</button><button id="back">返回图案库</button></div>
+</dialog>
+<script src="coffee.js"></script><script src="station.js"></script><script src="patterns.js"></script>
 </html>

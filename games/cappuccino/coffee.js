@@ -1,7 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const canvas=$('cup'), ctx=canvas.getContext('2d');
-ctx.scale(2,2);ctx.translate(0,120);
+const canvas=$('cup');
+let ctx=canvas.getContext('2d');
+canvas.width=750;canvas.height=930;ctx.scale(1.5,1.5);ctx.translate(0,120);
 const options=[...document.querySelectorAll('nav button')];
 const TAU=2*Math.PI,N=300,C=N/2,R=135;
 const sat=t=>Math.min(1,Math.max(0,t));
@@ -14,8 +15,12 @@ let color=new Float32Array(N*N), next=color.slice();
 const grain=new Float32Array(N*N), border=new Float32Array(N*N);
 let oil=new Float32Array(N*N),oilNext=oil.slice();
 const mist=new Float32Array(N*N);
-let heldAt=0;
-let pattern=0, step=0, running=false, done=false, thin=false, pointer=null;
+let prevPos={x:0,y:0},target={x:0,y:0}, manualHeight=7, artRAF=0, pourSpeed=0;
+let exportId=0;
+let rect, kind='manual', autoHeight=7;
+const baseColor=color.slice(),baseOil=oil.slice();
+let cached=false;
+let pattern=0, step=0, running=false, done=false, pointer=null;
 let pos={x:0,y:0}, lastFrame=0, acc=0, amount=0, stage='', ready=false;
 const mixSteps=100,drawSteps=135,cutSteps=30,end=mixSteps+drawSteps+cutSteps;
 const jug=new Image(),wood=new Image();
@@ -29,6 +34,7 @@ function circle(c,x,y,r,fill){
   c.fillStyle=fill;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
 }
 function crema(){
+  if(cached){color.set(baseColor);oil.set(baseOil);return}
   const b=topcoat;
   b.clearRect(0,0,720,720);
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
@@ -41,7 +47,8 @@ function crema(){
     border[k]=sat((C-r)*.067);
     grain[k]=rand(-1,1);
   }
-  for(let i=0;i<43000;i++){
+  baseColor.set(color);baseOil.set(oil);cached=true;
+  for(let i=0;i<22000;i++){
     const a=Math.random()*TAU,r=Math.random()**.46*359;
     circle(b,360+Math.cos(a)*r,360+Math.sin(a)*r,rand(.25,1.5),i%2?'#fff7da28':'#642b0215');
   }
@@ -120,13 +127,14 @@ function shade(){
   }
   liquid.putImageData(pixels,0,0);
 }
-function pitcher(x,y,tall){
+function pitcher(x,y,height,speed){
+  const tall=height>4;
   ctx.save();ctx.translate(x,y);
   const clock=performance.now()*.001;
   ctx.rotate(-1.02+.05*Math.sin(clock*3.1));
-  const h=(tall?87:37)+2*Math.sin(clock*4);
-  const w=(tall?2.8:6.25)+.32*Math.sin(clock*15);
-  ctx.shadowColor='#30150565';ctx.shadowBlur=15;ctx.shadowOffsetX=8;ctx.shadowOffsetY=9;
+  const h=26+height*7.6+1.3*Math.sin(clock*4);
+  const w=2.4+(1-height/10)*(5-speed*3.3)+.16*Math.sin(clock*15);
+  ctx.shadowColor='#30150565';ctx.shadowBlur=0;ctx.shadowOffsetX=8;ctx.shadowOffsetY=9;
   ctx.drawImage(jug,-128,-h-318,260,325);
   ctx.shadowColor='transparent';
   // Taper the stream from the metal lip to the point of impact.
@@ -155,16 +163,21 @@ function paint(){
   ctx.globalAlpha=sat(step/38);
   ctx.drawImage(topcoat.canvas,-R,-R,2*R,2*R);
   ctx.restore();
-  if(running||pointer!==null)pitcher(239+pos.x*R/C,250+pos.y*R/C,step<mixSteps||step>mixSteps+drawSteps||thin);
+  if(kind==='stencil')showStencil();
+  else if(running||pointer!==null){
+    const f=running?sat(acc):1;
+    const x=prevPos.x*(1-f)+pos.x*f,y=prevPos.y*(1-f)+pos.y*f;
+    pitcher(239+x*R/C,250+y*R/C,running?autoHeight:manualHeight,pourSpeed);
+  }
 }
 function note(text){
   if(stage!==text){stage=text;$('hint').textContent=text}
 }
-function progress(f){document.querySelector('#level div').style.width=100*sat(f)+'%'}
+function progress(f){$('level').firstElementChild.style.transform='scaleX('+sat(f)+')'}
 let audio=null,enabled=false;
 function sound(on){
   if(!audio)return;
-  audio.filter.frequency.value=step<mixSteps?1800:950;
+  audio.filter.frequency.value=station<4?[460,180,1240,3600][station]:step<mixSteps?1800:950;
   audio.gain.gain.setTargetAtTime(on&&enabled ? .13 : 0,audio.ctx.currentTime,.065);
 }
 $('audio').onclick=()=>{
@@ -178,21 +191,76 @@ $('audio').onclick=()=>{
       source.connect(filter).connect(gain).connect(ac.destination);source.start();audio={ctx:ac,gain,filter};
     }catch{note('当前设备不支持音效，仍可制作咖啡');return}
   }
-  enabled=!enabled;audio.ctx.resume();sound(running||pointer!==null);
+  enabled=!enabled;audio.ctx.resume();sound(active||running||pointer!==null);
   $('audio').setAttribute('aria-pressed',enabled);
   $('wave').setAttribute('d',enabled?'M17 8Q21 12 17 16M20 5Q27 12 20 19':'M17 10L22 15M22 10L17 15');
 };
-function reset(id=pattern){
-  pattern=id;step=0;running=false;done=false;thin=false;pointer=null;amount=0;acc=0;
+function setHeight(h){
+  manualHeight=Math.max(.5,Math.min(10,Number(h)));
+  $('height').value=manualHeight;
+  $('status').textContent=manualHeight.toFixed(1)+' cm';
+  if(kind==='manual'&&!done){
+    note(manualHeight>4?'高位注奶 · 绕圈混匀，快速穿过奶泡收线':manualHeight<2?'贴面拉花 · 慢移铺开，快划变细':'中位注奶 · 移动手指，控制奶纹宽度');
+  }
+}
+$('height').oninput=e=>setHeight(e.target.value);
+canvas.addEventListener('wheel',e=>{
+  if(kind!=='manual'||done)return;
+  e.preventDefault();setHeight(manualHeight-Math.sign(e.deltaY)*.5);
+},{passive:false});
+function enterArt(id=3){
+  cancelAnimationFrame(artRAF);artRAF=0;
+  pattern=id;kind=id===3?'manual':id===4?'stencil':'guided';
+  step=0;running=false;done=false;pointer=null;amount=0;acc=0;pourSpeed=0;
+  pos={x:0,y:0};prevPos=target=pos;autoHeight=7;
   options.forEach((o,i)=>o.setAttribute('aria-pressed',i===pattern));
-  $('thin').hidden=true;$('thin').textContent='切换细线';$('pour').textContent='开始注奶';
-  note(id===3?'先混合咖啡与牛奶，再亲手拉花':'挑个花样，轻点杯面开始注奶');
-  pos={x:0,y:0};sound(false);progress(0);crema();shade();if(ready)paint();
+  $('results').hidden=true;$('artControls').hidden=kind!=='manual';
+  $('message').textContent=kind==='manual'?
+    (matchMedia('(pointer:coarse)').matches?'按住杯内倒奶 · 另一指可同时调高度':'按住杯内倒奶 · 滚动鼠标滚轮调高度'):'';
+  $('pour').textContent=kind==='guided'?'开始注奶':'出杯';
+  setHeight(7);
+  if(kind==='guided')note('轻点杯面开始演示 · 再点暂停');
+  if(kind==='stencil')startStencil();
+  sound(false);progress(0);crema();shade();paint();
 }
 function serve(){
-  done=true;running=false;pointer=null;progress(1);sound(false);$('thin').hidden=true;
-  $('pour').textContent='再来一杯';note('阿姨，您的'+options[pattern].textContent+'卡布奇诺好啦！');
-  paint();
+  done=true;running=false;pointer=null;progress(1);sound(false);
+  $('artControls').hidden=true;$('results').hidden=false;
+  if($('save').href)URL.revokeObjectURL($('save').href);
+  const job=++exportId;
+  $('save').removeAttribute('href');
+  $('save').textContent='生成中…';
+  $('save').setAttribute('aria-disabled','true');
+  $('pour').textContent='再来一杯';note('阿姨，您的卡布奇诺好啦！');
+  $('review').textContent=batch[3]==null?'拉花练习完成':batch[2].toFixed(1)+' g 浓缩 · '+Math.round(batch.temp)+' °C 奶泡';
+  $('message').textContent='';
+  shade();paint();
+  const card=layer(1000);
+  if(location.protocol==='file:'&&!wood.src.startsWith('data:')){
+    // file: origins cannot export a canvas containing sibling PNG files.
+    // Re-render just the procedural surface on a clean ceramic souvenir.
+    const view=ctx;
+    try{
+      ctx=card;
+      ctx.save();ctx.translate(500,500);ctx.scale(3.2,3.2);ctx.translate(-239,-250);
+      paint();ctx.restore();
+    }finally{ctx=view}
+    card.globalCompositeOperation='destination-over';
+    circle(card,500,500,435,'#995126');
+    circle(card,500,500,474,grad(card,20,35,860,890,['#fffbed','#cdbaa1','#fffff8']));
+    card.fillStyle='#352217';card.fillRect(0,0,1000,1000);
+  }else{
+    card.drawImage(wood,0,221,1024,1024,0,0,1000,1000);
+    card.drawImage(canvas,0,180,750,750,0,0,1000,1000);
+  }
+  card.canvas.toBlob(blob=>{
+    if(job!==exportId||!done||station!==4)return;
+    if(!blob){$('save').textContent='生成失败';return}
+    $('save').textContent='保存杯面';
+    $('save').removeAttribute('aria-disabled');
+    if($('save').href)URL.revokeObjectURL($('save').href);
+    $('save').href=URL.createObjectURL(blob);
+  });
 }
 function tick(){
   let x=0,y=0,rate=0,mode='mix';
@@ -226,67 +294,102 @@ function tick(){
   pos={x,y};step++;
   if(step===mixSteps)sound(true);
   progress(step/end);
-  if(step===mixSteps&&pattern===3){
-    running=false;note('在杯里拖动画花，切换细线可收尾');
-    $('thin').hidden=false;$('pour').textContent='出杯';sound(false);
-  }else if(step>=end)serve();
+  if(step>=end)serve();
 }
 function toggle(){
-  if(!ready)return;
-  if(done){reset();return}
-  if(pattern===3&&step===mixSteps){
-    if(!amount){note('在杯面拖一笔，留下你的奶泡图案');return}
+  if(!ready||station!==4)return;
+  if(done){go(0);return}
+  if(kind!=='guided'){
+    if(!amount){note(kind==='manual'?'先在杯面按住并移动，倒入牛奶':'先在杯面滑动撒粉');return}
     serve();return;
   }
   running=!running;lastFrame=performance.now();sound(running);
   $('pour').textContent=running?'暂停注奶':'继续注奶';
   if(!running){note('已停壶 · 点一下继续');paint()}
+  else wake();
 }
-options.forEach((o,i)=>o.onclick=()=>{if(pattern!==i)reset(i)});
-$('pour').onclick=toggle;
-$('reset').onclick=()=>reset();
-$('thin').onclick=()=>{thin=!thin;$('thin').textContent=thin?'切换粗线':'切换细线'};
-function draw(e,first){
-  heldAt=performance.now();
-  const rect=canvas.getBoundingClientRect();
-  let x=((e.clientX-rect.left)*500/rect.width-239)*C/R;
-  let y=((e.clientY-rect.top)*620/rect.height-370)*C/R;
-  const scale=Math.max(1,Math.hypot(x,y)/135);
-  x/=scale;y/=scale;
-  const start=first?{x,y}:pos;
-  const dx=x-start.x,dy=y-start.y;
-  const count=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(thin?4:6)));
-  for(let i=1;i<=count;i++){
-    pos={x:start.x+dx*i/count,y:start.y+dy*i/count};
-    advect(pos.x,pos.y,thin?1.5:14,thin?'cut':'foam',dx/count,dy/count);
+options.forEach((o,i)=>o.onclick=()=>{$('menu').close();enterArt(i)});
+$('reset').onclick=()=>{if(station===4)enterArt(pattern);else go(station)};
+
+// One advection pass per animation frame, independent of the number of pointer events.
+// The swept segment deposits milk continuously, even on a fast swipe.
+function pourFrame(dt){
+  const dx=target.x-pos.x,dy=target.y-pos.y,d2=dx*dx+dy*dy;
+  const speed=Math.sqrt(d2)/dt;
+  pourSpeed+=(sat(speed/390)-pourSpeed)*(1-Math.exp(-dt*30));
+  const high=sat((manualHeight-.5)/6);
+  const spread=(1-high)*(1-.82*pourSpeed)*quality;
+  const radius=1.8+spread*7.4;
+  const rate=dt*30*(1.4+36*spread+high*17*(1-pourSpeed));
+  const spin=high*.12*Math.sin(amount*.08+.7)*dt*30;
+  const dark=.12+sat(((batch[2]??36)-24)/25)*.14;
+  const white=sat(1-high+.76*high*pourSpeed);
+  const src=dark+.15+(.84-dark)*white;
+  const strength=sat(dt*45+pourSpeed*.85);
+  const inv=1/Math.max(.001,d2);
+  const tx=target.x+C,ty=target.y+C;
+  for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){
+    const k=j*N+i,wall=border[k];
+    if(!wall)continue;
+    const u=i-tx,v=j-ty;
+    const t=sat(-(u*dx+v*dy)*inv);
+    const qx=u+dx*t,qy=v+dy*t,d=qx*qx+qy*qy;
+    const f=rate/(d+rate+16);
+    const curl=spin/(1+d*.00083);
+    const drag=(.012+high*.37)/(1+d/410);
+    const xx=Math.max(0,Math.min(N-1.01,i-wall*(qx*f-qy*curl+drag*dx)));
+    const yy=Math.max(0,Math.min(N-1.01,j-wall*(qy*f+qx*curl+drag*dy)));
+    const x=xx|0,y=yy|0,a=xx-x,b=yy-y,l=x+y*N;
+    let val=(1-b)*(color[l]+a*(color[l+1]-color[l]))+b*(color[l+N]+a*(color[l+N+1]-color[l+N]));
+    oilNext[k]=(1-b)*(oil[l]+a*(oil[l+1]-oil[l]))+b*(oil[l+N]+a*(oil[l+N+1]-oil[l+N]));
+    if(high>0){
+      val+=high*dt*(dark+.22-val)*1.3/(1+d/2000);
+    }
+    const ink=sat(1.55-d/(radius*radius));
+    val+=(src-val)*ink*strength;
+    next[k]=val;
   }
-  amount+=count;progress((step+Math.min(150,amount))/end);shade();paint();
+  [color,next]=[next,color];[oil,oilNext]=[oilNext,oil];
+  pos=target;amount+=dt*30;step=amount*1.9;
+  progress(amount/270);shade();paint();
+}
+function point(e){
+  const x=((e.clientX-rect.left)*500/rect.width-239)*C/R;
+  const y=((e.clientY-rect.top)*620/rect.height-370)*C/R;
+  const scale=Math.max(1,Math.hypot(x,y)/144);
+  return {x:x/scale,y:y/scale};
 }
 canvas.onpointerdown=e=>{
-  if(e.button!==0||pointer!==null||!ready)return;
-  if(pattern===3&&step===mixSteps&&!done){
-    pointer=e.pointerId;canvas.setPointerCapture(pointer);draw(e,true);sound(true);
-  }else toggle();
+  if(e.button!==0||pointer!==null||!ready||done)return;
+  if(kind==='guided'){toggle();return}
+  rect=canvas.getBoundingClientRect();
+  pointer=e.pointerId;canvas.setPointerCapture(pointer);
+  pos=target=point(e);pourSpeed=0;lastFrame=performance.now();
+  if(kind==='stencil')dust(pos,pos);
+  else {sound(true);wake()}
 };
-canvas.onpointermove=e=>{if(e.pointerId===pointer)draw(e,false)};
-function lift(){pointer=null;sound(false);if(ready)paint()}
-canvas.onpointerup=canvas.onpointercancel=e=>{if(e.pointerId===pointer)lift()};
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){if(running)toggle();if(pointer!==null)lift()}
-});
-function frame(t){
-  if(pointer!==null&&!thin&&t-heldAt>46){
-    heldAt=t;advect(pos.x,pos.y,22,'foam',0,0);
-    progress((step+Math.min(150,++amount))/end);shade();paint();
-  }
-  if(running){
-    acc+=Math.max(0,Math.min(t-lastFrame,105));
-    if(acc>=1000/30){
-      while(running&&acc>=1000/30){tick();acc-=1000/30}
-      shade();paint();
-    }
-  }
-  lastFrame=t;requestAnimationFrame(frame);
+canvas.onpointermove=e=>{
+  if(e.pointerId!==pointer)return;
+  target=point(e);
+  if(kind==='stencil'){dust(pos,target);pos=target}
+};
+function lift(){
+  if(pointer===null)return;
+  if(kind==='manual'&&(target!==pos||!amount))pourFrame(1/60);
+  pointer=null;sound(false);if(ready)paint();
 }
-reset();
-Promise.all([wood.decode(),jug.decode()]).then(()=>{ready=true;paint();requestAnimationFrame(frame)}).catch(()=>note('请完整解压咖啡游戏资源'));
+canvas.onpointerup=canvas.onpointercancel=e=>{if(e.pointerId===pointer)lift()};
+function wake(){if(!artRAF)artRAF=requestAnimationFrame(frame)}
+function frame(t){
+  artRAF=0;
+  if(station!==4||document.hidden)return;
+  const dt=Math.max(.001,Math.min(.05,(t-lastFrame)/1000));lastFrame=t;
+  if(pointer!==null&&kind==='manual')pourFrame(dt);
+  if(running){
+    acc+=dt*30;
+    if(acc>=1){prevPos=pos;tick();acc=Math.min(.99,acc-1);shade()}
+    autoHeight+=((step<mixSteps||step>mixSteps+drawSteps?8:1)-autoHeight)*.21;
+    paint();
+  }
+  if(running||pointer!==null)wake();
+}

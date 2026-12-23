@@ -4,20 +4,37 @@
 
 ## 给阿姨一杯卡布奇诺
 
+<img src="previews/grind.png" width="31%" alt="手摇磨豆"> <img src="previews/extract.png" width="31%" alt="观察双股萃取液，控制停泵时机"> <img src="previews/cat.png" width="31%" alt="小猫可可粉图案">
+
+下载并解压[仓库 ZIP](https://github.com/wangqingyi98/douyin-xiaozhan-lab/archive/refs/heads/main.zip)，打开 [games/cappuccino/index.html](games/cappuccino/index.html)。从磨豆开始做一整杯，或点顶部「拉花」直接练习。右上角可以开关音效。
+
+### 亲手做一杯
+
+| 步骤 | 操作 | 观察什么 |
+|---|---|---|
+| 磨豆 | 顺时针转动手柄，也可以按住下方按钮代转 | 磨到 18 g 后进入压粉 |
+| 压粉 | 按住粉锤，看压力进入目标区间后松手 | 试着停在 15 kg 附近，压得越紧，下一步流速越慢 |
+| 萃取 | 点一下开泵，再点一下停泵 | 目标是 36 g，停泵后还会滴下约 1 g |
+| 打奶泡 | 按住奶面浅打进气，进气接近 90% 时往下拖动，形成旋涡 | 尝试在 60–65 °C 松开，奶泡状态会影响铺展 |
+| 拉花 | 在杯内按住注奶，拖动改变落点。用高度滑杆控制奶缸，触屏上可用另一根手指调整，电脑可直接用鼠标滚轮 | 高位绕圈混匀，降到杯面附近慢推铺白，再提壶快速穿过图案收线 |
+
+### 换个图案
+
+- **经典演示**　点「图案 / 上传」，选爱心、郁金香或麦穗。点杯面开始、暂停或继续。
+- **可可粉模板**　选小猫、小狗、玫瑰等图案，沿着杯面的浅色轮廓来回扫动，撒上可可粉。
+- **自选图片**　点「从本机选图」，选择 PNG、JPG 或 WebP。拖动取景，放大到只留下头像，调整深浅，按需勾选「只提取轮廓」或「反色」。点「用这张图」后在杯面撒粉。图片仅在本机处理。
+- **保存**　完成后点「出杯」，再点「保存杯面」下载 PNG。直接从文件夹打开时，导出的杯面使用简洁的瓷盘背景。单文件版或 HTTP 服务下保留完整木桌场景。
+
 <img src="previews/pour.png" width="31%" alt="高位注奶时杯内出现回流"> <img src="previews/bloom.png" width="31%" alt="低位推开奶泡"> <img src="previews/heart.png" width="31%" alt="提壶收线后的爱心">
 
-下载并解压[仓库 ZIP](https://github.com/wangqingyi98/douyin-xiaozhan-lab/archive/refs/heads/main.zip)，打开 [games/cappuccino/index.html](games/cappuccino/index.html)。资源全部在本地。
-
-- 选择爱心、郁金香或麦穗，点杯面开始自动演示。再点暂停或继续。切换花型会重新开始。
-- 想自己画，先选「自由画花」并开始注奶。混合后按住杯面堆出奶泡，缓慢拖动推开纹路。用「切换细线」穿过图案收尾，点「出杯」完成。
-- 左上方出现奶缸时可观察奶流高度变化。高位注奶产生回流，低位停留会堆起白色泡沫。右上角可开启合成音效。
-
-杯碟、木桌和奶缸为 AI 生成的写实素材。杯面使用 Canvas 2D 和 300 × 300 网格，按奶流落点、径向扩散和局部旋涡更新油脂与奶泡。预设花型由注奶路径控制。此模型近似表现表面流动，未模拟真实三维流体或温度变化。
+器具和咖啡台使用 AI 生成的写实素材。杯面用 Canvas 2D 的 300 × 300 网格近似表现奶流扩散和油脂回流。重量、温度、压力和时间是游戏参数。以下命令在仓库根目录执行，打包时请指定全新的输出路径。浏览器测试依赖 Python Playwright 和 Chrome。
 
 ~~~sh
 python tools/bundle_coffee.py cappuccino.html
 python skills/douyin-xiaozhan/scripts/preflight.py games/cappuccino --zip dist/cappuccino.zip
 python tests/coffee.py
+python tests/patterns.py
+python tests/coffee_motion.py
 ~~~
 
 ## 洗毯日记 · 加料版
